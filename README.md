@@ -1,82 +1,103 @@
-# 🎮 Steam Deck Guide: Upscaling, FSR 4, Frame Generation & Grafik-Optimierung
+# 🎮 Steam Deck Performance-, Upscaling- & Frame-Gen-Guide
 
-> **Stand:** Dezember 2026 | **Getestet für:** Steam Deck LCD & OLED (SteamOS 3.9)
+> **Stand:** Dezember 2026 | **Plattform:** Steam Deck LCD & OLED (SteamOS 3.9) | **Fokus:** Maximale FPS, stabiles Frame-Pacing & scharfe Grafik
 
-Ein vollständiger, aktueller Leitfaden für alle Möglichkeiten, auf dem **Steam Deck** höhere Framerates, ruhigeres Frame-Pacing und eine schärfere Grafik zu erzielen – von nativen In-Game-Upscalern über **MAKO 5.5**, **Lossless Scaling (`lsfg-vk 2.0`)**, **HelixSR (`FSR 4.1.2 Lite` / `HLX DLSS`)**, **OptiScaler & DittoSR** bis zu System-Tuning und Game-Streaming.
+Ein kompakter, strukturierter Praxis-Guide für **alle aktuellen Upscaling-, Frame-Generation- und Tuning-Methoden** auf dem Steam Deck – inklusive konkreter Setups für **10 anspruchsvolle Top-Spiele**.
 
 ---
 
-## 🧭 Schnell-Entscheidung: Welche Methode ist die richtige?
+## ⚡ Schnell-Einstieg: In 10 Sekunden zur richtigen Lösung
+
+| Was möchtest du erreichen? | Beste Methode (Ende 2026) | Direkt zum Guide |
+| :--- | :--- | :--- |
+| **Universelles Frame Gen (kostenlos, niedrigster Lag)** | **MAKO 5.5** (`MAKO FG V1.30`, Adaptive FG) | [03 – MAKO 5.5](./methods/03-mako-5-5.md) |
+| **Universelles Frame Gen (sehr ausgereift, Steam-App)** | **Lossless Scaling** (`lsfg-vk 2.0` + `Decky LSFG-VK`) | [04 – Lossless Scaling](./methods/04-lossless-scaling-lsfg-vk.md) |
+| **Bestes KI-Upscaling (Singleplayer)** | **HelixSR 3.4.1** (`HLX FSR 4.1.2 Lite` / `HLX DLSS`) | [05 – HelixSR](./methods/05-helixsr-fsr4-lite-dlss.md) |
+| **Leichtgewichtiges Mod-Upscaling / Motion-Vector-FG** | **OptiScaler**, `Decky-Framegen` & **`DittoSR`** | [06 – OptiScaler & DittoSR](./methods/06-optiscaler-dittosr.md) |
+| **100 % Anti-Cheat-sicher (Online-Spiele)** | **In-Game XeSS 3.0 / FSR 3.1** + **SteamOS-Tuning** | [01 – In-Game Upscaler](./methods/01-ingame-upscaling.md) |
+| **Ältere Spiele, Pixel-Art & Docked am TV** | **SteamOS / Gamescope Scaling** (FSR 1 / Sharp / Integer) | [02 – Gamescope Scaling](./methods/02-steamos-gamescope-scaling.md) |
+| **Mehr FPS ohne Qualitätsverlust (Undervolt & System)** | **BIOS-Undervolting, 40/45 Hz, GPU-Takt & SSD-Tipps** | [08 – System- & Hardware-Tuning](./methods/08-system-hardware-tuning.md) |
+| **Konkrete Settings für 10 Top-Spiele (PoE 2, CP2077 …)** | **Fertige Schritt-für-Schritt-Spiele-Guides** | [🎮 Alle 10 Spiele-Guides](./games/README.md) |
+
+---
+
+## 🧭 Entscheidungsbaum
 
 ```mermaid
 flowchart TD
-    A[Spiel auf dem Steam Deck optimieren] --> B{Online-Spiel mit Anti-Cheat?<br/>z. B. Path of Exile 2}
+    A[Spiel auf dem Steam Deck optimieren] --> B{Online-Spiel mit Anti-Cheat?<br/>z. B. PoE 2, Helldivers 2, Elden Ring}
     B -- Ja --> C[❌ KEINE DLL-Mods!<br/>Kein HelixSR / OptiScaler / DittoSR]
-    C --> D[1. In-Game XeSS 3.0 / FSR 3.1 + SteamOS 40/45 Hz]
+    C --> D[1. In-Game XeSS / FSR 3.1 + System-Tuning]
     D --> E{Noch mehr FPS nötig?}
-    E -- Lokal --> F[MAKO 5.5 Adaptive FG / LSFG-VK 2.0<br/>⚠️ Nutzung auf eigenes Risiko]
-    E -- Endgame / Max Grafik --> G[Apollo+Moonlight oder GeForce NOW]
+    E -- Lokal --> F[MAKO 5.5 oder Decky LSFG-VK 2.0<br/>⚠️ Vulkan-Layer: eigenes Risiko]
+    E -- Externes Rendering --> G[⚠️ PC- / Cloud-Streaming<br/>Extra PC oder Abo nötig!]
 
     B -- Nein: Singleplayer --> H{Hat das Spiel einen<br/>modernen Upscaler?}
-    H -- Ja: FSR 3.1 / XeSS 3 --> I[In-Game Upscaler testen]
-    I --> J{Willst du noch besseres Bild<br/>oder mehr FPS?}
+    H -- Ja: FSR 3.1 / XeSS / TSR --> I[In-Game testen + System-Tuning]
+    I --> J{Noch besseres Bild oder mehr FPS?}
     J -- Bestes Bild --> K[HelixSR: HLX FSR 4.1.2 Lite]
-    J -- Extrem leichtgewichtig --> L[DittoSR oder OptiScaler]
-    J -- Mehr FPS / CPU-Limit --> M[MAKO 5.5 Adaptive FG oder<br/>OptiScaler/HelixSR Motion-Vector-FG]
+    J -- Minimaler GPU-Overhead --> L[DittoSR oder OptiScaler]
+    J -- Mehr FPS / CPU-Limit --> M[MAKO 5.5 / LSFG-VK 2.0 oder<br/>OptiScaler/HelixSR Motion-Vector-FG]
 
-    H -- Nein: Älteres Spiel / Emulator --> N[SteamOS Gamescope FSR 1 / Integer<br/>+ MAKO 5.5 für 60/90 FPS]
+    H -- Nein: Älteres Spiel / Emulator --> N[SteamOS Gamescope FSR 1 / Integer<br/>+ MAKO 5.5 / LSFG-VK 2.0]
 ```
 
 ---
 
-## 🏆 Kurz-Fazit: Was ist Ende 2026 die beste Methode?
+## 📊 Vergleich aller 9 Methoden
 
-* 🥇 **Bestes Upscaling (Singleplayer):** **[HelixSR (`HLX FSR 4` / FSR 4.1.2 Lite)](./guides/05-helixsr-fsr4-lite-dlss.md)** – schlägt FSR 2/3 bei der Bildruhe um Längen; dadurch sieht selbst *Balanced/Performance* oft besser aus als *FSR 3 Quality*.
-* 🥇 **Bestes universelles Frame Generation:** **[MAKO 5.5 (`MAKO FG V1.30`)](./guides/03-mako-5-5.md)** – 100 % kostenlos, braucht kein Lossless Scaling mehr, bietet **Adaptive FG** (geringeres Input-Lag), 50 % weniger Ghosting (*Spectral Edge v2*) und integriert direkt *MAKO Scaler + vkBasalt*.
-* 🥇 **Bestes leichtgewichtiges Mod-Upscaling (knappes GPU-Budget):** **[DittoSR](./guides/06-optiscaler-decky-framegen-dittosr.md)** (extrem geringer Overhead) oder **[In-Game XeSS / FSR 3.1](./guides/01-ingame-upscaling.md)**.
-* 🥇 **Beste Methode für Online-Spiele (z. B. *Path of Exile 2* 1.0):** **[In-Game XeSS 3.0 / FSR 3.1.6](./guides/01-ingame-upscaling.md)** + **[SteamOS/APU-Tuning](./guides/08-steamos-hardware-optimierung.md)** – oder ohne Hardware-Kompromisse **[Apollo+Moonlight / GeForce NOW](./guides/09-streaming-moonlight-geforcenow.md)**.
-
----
-
-## 📊 Vergleich & Bewertung aller Methoden
-
-### A) Upscaling & Bildqualität
+### A) Lokales Upscaling & Bildqualität (direkt auf dem Steam Deck)
 
 | # | Methode | Typ | Bildqualität (800p) | FPS-Gewinn | Aufwand | Online / Anti-Cheat | Kosten | Guide |
 | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :--- |
-| **1** | **In-Game Upscaler (FSR 3.1/4, XeSS 3.0, TSR, DRS)** | Temporal (Nativ) | ⭐⭐⭐⭐☆ | ⭐⭐⭐⭐☆ | 🟢 Sehr gering | ✅ 100 % sicher | Kostenlos | [Anleitung](./guides/01-ingame-upscaling.md) |
-| **2** | **SteamOS / Gamescope (FSR 1, Sharp/NIS, Integer)** | Spatial (Systemweit) | ⭐⭐⭐☆☆ | ⭐⭐⭐☆☆ | 🟢 Sehr gering | ✅ 100 % sicher | Kostenlos | [Anleitung](./guides/02-steamos-gamescope-fsr.md) |
-| **5** | **HelixSR (`HLX FSR 4.1.2 Lite` & `HLX DLSS 3.7`)** | KI-Upscaling auf RDNA 2 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐☆☆ | 🟡 Mittel | ❌ **NEIN (Banngefahr!)** | Kostenlos | [Anleitung](./guides/05-helixsr-fsr4-lite-dlss.md) |
-| **6** | **OptiScaler, `Decky-Framegen` & `DittoSR`** | Upscaler-Tausch & Non-ML-Temporal | ⭐⭐⭐⭐☆–⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | 🟡 Mittel | ❌ **NEIN (Banngefahr!)** | Kostenlos | [Anleitung](./guides/06-optiscaler-decky-framegen-dittosr.md) |
-| **7** | **Post-Processing (`vkBasalt` & `LetMeReShade`)** | Schärfung (CAS), SMAA, AutoHDR | ⭐⭐⭐⭐☆ | ⚪ Indirekt | 🟡 Mittel | 🟡 Vorsicht bei ReShade | Kostenlos | [Anleitung](./guides/07-postprocessing-vkbasalt-reshade.md) |
+| **1** | **In-Game Upscaler (XeSS 3.0, FSR 3.1/4, TSR, DRS)** | Temporal (Nativ) | ⭐⭐⭐⭐☆ | ⭐⭐⭐⭐☆ | 🟢 Minimal | ✅ 100 % sicher | Kostenlos | [Öffnen](./methods/01-ingame-upscaling.md) |
+| **2** | **SteamOS / Gamescope (FSR 1, Sharp/NIS, Integer)** | Spatial (Systemweit) | ⭐⭐⭐☆☆ | ⭐⭐⭐☆☆ | 🟢 Minimal | ✅ 100 % sicher | Kostenlos | [Öffnen](./methods/02-steamos-gamescope-scaling.md) |
+| **5** | **HelixSR 3.4.1 (`HLX FSR 4.1.2 Lite` & `HLX DLSS`)** | KI-Upscaling (RDNA 2) | ⭐⭐⭐⭐⭐ | ⭐⭐⭐☆☆ | 🟡 Mittel | ❌ **NEIN (Banngefahr!)** | Kostenlos | [Öffnen](./methods/05-helixsr-fsr4-lite-dlss.md) |
+| **6** | **OptiScaler, `Decky-Framegen` & `DittoSR`** | Mod-Tausch & Non-ML-Temporal | ⭐⭐⭐⭐☆–⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | 🟡 Mittel | ❌ **NEIN (Banngefahr!)** | Kostenlos | [Öffnen](./methods/06-optiscaler-dittosr.md) |
+| **7** | **Post-Processing (`vkBasalt`, `LetMeReShade`, AutoHDR)** | Schärfung (CAS), SMAA, HDR | ⭐⭐⭐⭐☆ | ⚪ Indirekt | 🟡 Mittel | 🟡 Vorsicht bei ReShade | Kostenlos | [Öffnen](./methods/07-postprocessing-hdr.md) |
 
-### B) Frame Generation, System-Fundament & Streaming
+### B) Lokale Frame Generation, Hardware-Tuning & Externes Streaming
 
 | # | Methode | Typ | Bildqualität | FPS-Gewinn | Input-Lag | Online / Anti-Cheat | Kosten | Guide |
 | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :--- |
-| **3** | **MAKO 5.5 (`MAKO FG V1.30`, Adaptive FG, Scaler)** | Vulkan-Layer (All-in-One) | ⭐⭐⭐⭐☆ | ⭐⭐⭐⭐⭐ | 🟢–🟡 Sehr gut (Adaptive) | 🟢 Meist sicher* | **Kostenlos** | [Anleitung](./guides/03-mako-5-5.md) |
-| **4** | **Lossless Scaling (`lsfg-vk 2.0` / `Decky LSFG-VK`)** | Vulkan-Layer (Fixed 2x–6x) | ⭐⭐⭐☆☆–⭐⭐⭐⭐☆ | ⭐⭐⭐⭐⭐ | 🟡 Spürbar (+1–2 Frames) | 🟢 Meist sicher* | ~6,99 € (Steam) | [Anleitung](./guides/04-lossless-scaling-lsfg-vk.md) |
-| **8** | **SteamOS-, APU- & Engine-Optimierung** | Fundament (40/45 Hz, Takt, Undervolt) | ⭐⭐⭐⭐☆ | ⭐⭐⭐☆☆ | 🟢 Verbessert Pacing | ✅ 100 % sicher | Kostenlos | [Anleitung](./guides/08-steamos-hardware-optimierung.md) |
-| **9** | **Game-Streaming (Apollo+Moonlight / GeForce NOW)** | PC- / Cloud-Offloading | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | 🟢 LAN / 🟡 Cloud | ✅ 100 % sicher | 0 € / Abo | [Anleitung](./guides/09-streaming-moonlight-geforcenow.md) |
+| **3** | **MAKO 5.5 (`MAKO FG V1.30`, Adaptive FG, Scaler)** | Vulkan-Layer (All-in-One) | ⭐⭐⭐⭐☆ | ⭐⭐⭐⭐⭐ | 🟢–🟡 Sehr gut (Adaptive) | 🟢 Meist sicher* | **Kostenlos** | [Öffnen](./methods/03-mako-5-5.md) |
+| **4** | **Lossless Scaling (`lsfg-vk 2.0` / `Decky LSFG-VK`)** | Vulkan-Layer (Fixed 2x–6x) | ⭐⭐⭐☆☆–⭐⭐⭐⭐☆ | ⭐⭐⭐⭐⭐ | 🟡 Spürbar (+1–2 Frames) | 🟢 Meist sicher* | ~6,99 € (Steam) | [Öffnen](./methods/04-lossless-scaling-lsfg-vk.md) |
+| **8** | **System-, APU- & Hardware-Tuning** | Fundament (Undervolt, Hz, Takt, SSD) | ⭐⭐⭐⭐☆ | ⭐⭐⭐☆☆ | 🟢 Verbessert Pacing | ✅ 100 % sicher | Kostenlos | [Öffnen](./methods/08-system-hardware-tuning.md) |
+| **9** | **⚠️ Externes Rendering / Video-Streaming** *(Apollo+Moonlight / GeForce NOW)* | **Kein lokales Deck-Rendering!** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | 🟢 LAN / 🟡 Cloud | ✅ 100 % sicher | **Eigener PC / Abo!** | [Öffnen](./methods/09-external-streaming.md) |
 
-*\*Hinweis zu Vulkan-Layern (MAKO & LSFG-VK): Beide verändern keine Spieldateien, sondern arbeiten als Post-Processing-Layer. Bei kompetitiven Online-Spielen mit strengem Anti-Cheat gilt dennoch: Nutzung auf eigenes Risiko.*
-
----
-
-## 🔥 Praxisbeispiel: Path of Exile 2 (Version 1.0)
-
-Wie kombiniert man alle Techniken sinnvoll in einem anspruchsvollen Online-ARPG (inkl. der Neuerungen aus Patch 1.0.0)?
-👉 **[Zum ausführlichen Path of Exile 2 Steam-Deck-Guide](./guides/10-praxisbeispiel-path-of-exile-2.md)**
+*\*Vulkan-Layer (`MAKO` & `LSFG-VK`) verändern keine Spieldateien, sondern arbeiten als Post-Processing-Layer. Bei kompetitiven Online-Spielen mit strengem Anti-Cheat gilt dennoch: Nutzung auf eigenes Risiko.*
 
 ---
 
-## ⚠️ Die 3 goldenen Regeln (Fehler vermeiden)
+## 🎮 Fertige Spiele-Guides (10 Top-Titel)
+
+👉 **[Zur kompletten Spiele-Übersicht mit Vergleichstabelle](./games/README.md)**
+
+| Spiel | Fokus & Besonderheit | Direkt-Link |
+| :--- | :--- | :--- |
+| **1. Path of Exile 2 (v1.0)** | Verified, XeSS 3.0 / FSR 3.1.6, Sound-Channel-CPU-Trick, Anti-Cheat-Regeln | [Guide öffnen](./games/01-path-of-exile-2.md) |
+| **2. Cyberpunk 2077 (v2.3+)** | XeSS 2.0 vs. HelixSR HLX FSR 4, warum In-Game-FG aus bleibt | [Guide öffnen](./games/02-cyberpunk-2077.md) |
+| **3. Red Dead Redemption 2** | Vulkan, Ultra-Texturen, 800p TAA vs. FSR 2 + LSFG-VK 60–80 FPS | [Guide öffnen](./games/03-red-dead-redemption-2.md) |
+| **4. Baldur’s Gate 3** | **Nativer Steam-Deck-Linux-Build**, Akt-3-Optimierung + LSFG-VK | [Guide öffnen](./games/04-baldurs-gate-3.md) |
+| **5. The Witcher 3 — Remastered** | XeSS Quality, In-Game-FG aus, LSFG-VK Present-Mode-Fix | [Guide öffnen](./games/05-witcher-3-remastered.md) |
+| **6. Palworld (v1.0)** | DX12, View-Distance/Grass-Tuning, stabile 30→60 FPS mit FG | [Guide öffnen](./games/06-palworld.md) |
+| **7. Grand Theft Auto V Enhanced** | Pflicht-Parameter `-nobattleye` für Story, 45→90 FPS OLED, Online-Hinweis | [Guide öffnen](./games/07-gta-v-enhanced.md) |
+| **8. ELDEN RING** | Kein In-Game-Upscaler, Gamescope FSR 1 / Nativ + 30/40→60/80 FPS FG | [Guide öffnen](./games/08-elden-ring.md) |
+| **9. Hogwarts Legacy** | Population-CPU-Fix für Hogsmeade, XeSS / HelixSR + LSFG-VK | [Guide öffnen](./games/09-hogwarts-legacy.md) |
+| **10. HELLDIVERS 2** | Mai-2026-Patch (FSR 3.1, XeSS, DRS, Anti-Lag 2), GameGuard-Regeln | [Guide öffnen](./games/10-helldivers-2.md) |
+
+---
+
+## ⚠️ Die 4 goldenen Regeln
 
 > [!WARNING]
-> **Kein doppeltes Upscaling!** Wenn du im Spiel bereits FSR, XeSS oder TSR nutzt, lasse die In-Game-Auflösung auf **nativ 1280×800** und stelle den SteamOS-Skalierungsfilter auf **Linear**.
+> **1. Kein doppeltes Upscaling:** Läuft im Spiel bereits XeSS, FSR 2/3 oder TSR, lasse die In-Game-Auflösung auf **nativ `1280×800`** und den SteamOS-Filter auf **`Linear`**.
 
 > [!CAUTION]
-> **Keine DLL-Injection in Online-Spielen!** **HelixSR, OptiScaler, Decky-Framegen und DittoSR** ersetzen oder injizieren DLLs direkt im Spielprozess. Nutze diese Tools ausschließlich in **Singleplayer-/Offline-Spielen**!
+> **2. Keine DLL-Mods in Online-Spielen:** **HelixSR, OptiScaler, Decky-Framegen und DittoSR** injizieren/ersetzen DLLs. Nutze sie **ausschließlich offline im Singleplayer**!
 
 > [!TIP]
-> **GPU-Limit vs. CPU-Limit verstehen:** Upscaling entlastet fast nur die **GPU**. Hängt ein Spiel im **CPU-Limit** (z. B. volle Städte oder Endgame-Maps in *Path of Exile 2*), hilft niedrigere Auflösung kaum – hier brauchst du **Frame Generation (MAKO / LSFG-VK)**, CPU-Einstellungen oder **Streaming**.
+> **3. Basis-FPS vor Frame Gen stabilisieren:** Frame Generation (`MAKO 5.5` / `Decky LSFG-VK`) braucht mindestens **30–40 stabile Basis-FPS**. Darunter steigen Artefakte und Input-Lag stark an.
+
+> [!NOTE]
+> **4. GPU-Limit vs. CPU-Limit unterscheiden:** Upscaling entlastet fast nur die **GPU**. Hängt ein Spiel im **CPU-Limit** (Städte, dichte Kämpfe), helfen **Frame Generation**, **niedrigerer GPU-Takt (1000–1200 MHz)**, **weniger NPCs/Soundkanäle** – oder externes Rendering.
